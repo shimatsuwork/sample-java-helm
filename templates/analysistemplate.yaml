@@ -1,0 +1,63 @@
+# AnalysisTemplate for Blue/Green deployment health checks
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: success-rate
+  labels:
+    {{- include "sample-java-app.labels" . | nindent 4 }}
+spec:
+  args:
+  - name: service-name
+  metrics:
+  - name: success-rate
+    interval: 10s
+    # NOTE: prometheus deployment required
+    # successCondition: result[0] >= 0.95
+    failureLimit: 3
+    provider:
+      prometheus:
+        address: http://prometheus.istio-system.svc.cluster.local:9090
+        query: |
+          sum(irate(
+            istio_requests_total{reporter="destination",destination_service_name=~"{{`{{.args.service-name}}`}}",response_code!~"5.*"}[2m]
+          )) / 
+          sum(irate(
+            istio_requests_total{reporter="destination",destination_service_name=~"{{`{{.args.service-name}}`}}"}[2m]
+          ))
+  - name: latency
+    interval: 10s
+    # successCondition: result[0] <= 500
+    failureLimit: 3
+    provider:
+      prometheus:
+        address: http://prometheus.istio-system.svc.cluster.local:9090
+        query: |
+          histogram_quantile(0.99, 
+            sum(irate(istio_request_duration_milliseconds_bucket{reporter="destination",destination_service_name=~"{{`{{.args.service-name}}`}}"}[2m])) by (le)
+          )
+
+---
+# Simple HTTP health check AnalysisTemplate (when Prometheus is not available)
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: http-success-rate
+  labels:
+    {{- include "sample-java-app.labels" . | nindent 4 }}
+spec:
+  args:
+  - name: service-name
+  metrics:
+  - name: http-health-check
+    interval: 10s
+    count: 5
+    successCondition: result == "200"
+    failureLimit: 3
+    provider:
+      web:
+        # jsonPath: '{$.status}'
+        url: "http://{{`{{.args.service-name}}`}}/actuator/health"
+        headers:
+          - key: Host
+            value: "{{`{{.args.service-name}}`}}"
+        method: GET

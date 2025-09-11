@@ -1,0 +1,36 @@
+# Active Service (Blue/Green)
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.rollout.strategy.blueGreen.activeService }}
+  labels:
+    {{- include "sample-java-app.labels" . | nindent 4 }}
+    service-type: "active"
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+    - port: {{ .Values.service.port }}
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    {{- include "sample-java-app.selectorLabels" . | nindent 4 }}
+
+---
+# Preview Service (Blue/Green)
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.rollout.strategy.blueGreen.previewService }}
+  labels:
+    {{- include "sample-java-app.labels" . | nindent 4 }}
+    service-type: "preview"
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+    - port: {{ .Values.service.port }}
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    {{- include "sample-java-app.selectorLabels" . | nindent 4 }}
