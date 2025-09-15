@@ -1,40 +1,32 @@
 # Default values for sample-java-app
 replicaCount: 3
-
 image:
-  repository: ""  # Will be set by CI/CD pipeline
-  tag: "latest"
+  repository: "640951844268.dkr.ecr.us-east-1.amazonaws.com/samplecicderepo" # Will be set by CI/CD pipeline
+  tag: "f25adc5-32"
   pullPolicy: IfNotPresent
-
 nameOverride: ""
 fullnameOverride: ""
-
 serviceAccount:
   create: true
   annotations: {}
   name: ""
-
 podAnnotations:
   prometheus.io/scrape: "true"
   prometheus.io/port: "8080"
   prometheus.io/path: "/actuator/prometheus"
-
 podSecurityContext:
   fsGroup: 2000
-
 securityContext:
   capabilities:
     drop:
-    - ALL
+      - ALL
   readOnlyRootFilesystem: true
   runAsNonRoot: true
   runAsUser: 1000
-
 service:
   type: ClusterIP
   port: 8080
   targetPort: 8080
-
 ingress:
   enabled: false
   className: ""
@@ -45,7 +37,6 @@ ingress:
         - path: /
           pathType: Prefix
   tls: []
-
 resources:
   limits:
     cpu: 500m
@@ -53,19 +44,14 @@ resources:
   requests:
     cpu: 250m
     memory: 256Mi
-
 autoscaling:
   enabled: false
   minReplicas: 2
   maxReplicas: 10
   targetCPUUtilizationPercentage: 70
-
 nodeSelector: {}
-
 tolerations: []
-
 affinity: {}
-
 # Argo Rollouts Blue/Green Configuration
 rollout:
   enabled: true
@@ -79,17 +65,16 @@ rollout:
       maxSurge: "100%"
       prePromotionAnalysis:
         templates:
-        - templateName: http-success-rate
+          - templateName: http-success-rate
         args:
-        - name: service-name
-          value: sample-java-app-preview.default.svc.cluster.local
+          - name: service-name
+            value: sample-java-app-preview.default.svc.cluster.local
       postPromotionAnalysis:
         templates:
-        - templateName: http-success-rate
+          - templateName: http-success-rate
         args:
-        - name: service-name
-          value: sample-java-app-active.default.svc.cluster.local
-
+          - name: service-name
+            value: sample-java-app-active.default.svc.cluster.local
 # Health Check Configuration
 healthCheck:
   enabled: true
@@ -100,7 +85,6 @@ healthCheck:
   timeoutSeconds: 5
   successThreshold: 1
   failureThreshold: 3
-
 # OpenTelemetry Configuration
 observability:
   opentelemetry:
@@ -113,32 +97,26 @@ observability:
         service.name: "sample-java-app"
         service.version: "1.0.0"
         deployment.environment: "kubernetes"
-  
   prometheus:
     enabled: true
     scrape: true
     port: 8080
     path: "/actuator/prometheus"
-  
   jaeger:
     enabled: true
     endpoint: "http://jaeger:14268/api/traces"
-
 # Environment-specific configurations
 environment: "dev"
-
 # Metrics and metadata
 metadata:
   source_commit: ""
   build_timestamp: ""
   build_id: ""
-
 annotations:
   app.kubernetes.io/version: ""
   build.commit-hash: ""
   build.timestamp: ""
   deploy.timestamp: ""
-
 # Application configuration
 app:
   config:
