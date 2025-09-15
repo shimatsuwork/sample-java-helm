@@ -1,27 +1,20 @@
-# Default values for sample-java-app
 replicaCount: 3
-
 image:
-  repository: ""  # Will be set by CI/CD pipeline
-  tag: "latest"
+  repository: 640951844268.dkr.ecr.us-east-1.amazonaws.com/samplecicderepo
+  tag: f25adc5-28
   pullPolicy: IfNotPresent
-
-nameOverride: ""
-fullnameOverride: ""
-
+nameOverride: ''
+fullnameOverride: ''
 serviceAccount:
   create: true
   annotations: {}
-  name: ""
-
+  name: ''
 podAnnotations:
-  prometheus.io/scrape: "true"
-  prometheus.io/port: "8080"
-  prometheus.io/path: "/actuator/prometheus"
-
+  prometheus.io/scrape: 'true'
+  prometheus.io/port: '8080'
+  prometheus.io/path: /actuator/prometheus
 podSecurityContext:
   fsGroup: 2000
-
 securityContext:
   capabilities:
     drop:
@@ -29,23 +22,20 @@ securityContext:
   readOnlyRootFilesystem: true
   runAsNonRoot: true
   runAsUser: 1000
-
 service:
   type: ClusterIP
   port: 8080
   targetPort: 8080
-
 ingress:
   enabled: false
-  className: ""
+  className: ''
   annotations: {}
   hosts:
-    - host: sample-app.local
-      paths:
-        - path: /
-          pathType: Prefix
+  - host: sample-app.local
+    paths:
+    - path: /
+      pathType: Prefix
   tls: []
-
 resources:
   limits:
     cpu: 500m
@@ -53,20 +43,14 @@ resources:
   requests:
     cpu: 250m
     memory: 256Mi
-
 autoscaling:
   enabled: false
   minReplicas: 2
   maxReplicas: 10
   targetCPUUtilizationPercentage: 70
-
 nodeSelector: {}
-
 tolerations: []
-
 affinity: {}
-
-# Argo Rollouts Blue/Green Configuration
 rollout:
   enabled: true
   strategy:
@@ -76,7 +60,7 @@ rollout:
       autoPromotionEnabled: false
       scaleDownDelaySeconds: 30
       maxUnavailable: 0
-      maxSurge: "100%"
+      maxSurge: 100%
       prePromotionAnalysis:
         templates:
         - templateName: http-success-rate
@@ -89,8 +73,6 @@ rollout:
         args:
         - name: service-name
           value: sample-java-app-active.default.svc.cluster.local
-
-# Health Check Configuration
 healthCheck:
   enabled: true
   path: /actuator/health
@@ -100,56 +82,45 @@ healthCheck:
   timeoutSeconds: 5
   successThreshold: 1
   failureThreshold: 3
-
-# OpenTelemetry Configuration
 observability:
   opentelemetry:
     enabled: true
-    endpoint: "http://otel-collector:4317"
+    endpoint: http://otel-collector:4317
     sampling:
       probability: 0.1
     resource:
       attributes:
-        service.name: "sample-java-app"
-        service.version: "1.0.0"
-        deployment.environment: "kubernetes"
-  
+        service.name: sample-java-app
+        service.version: 1.0.0
+        deployment.environment: kubernetes
   prometheus:
     enabled: true
     scrape: true
     port: 8080
-    path: "/actuator/prometheus"
-  
+    path: /actuator/prometheus
   jaeger:
     enabled: true
-    endpoint: "http://jaeger:14268/api/traces"
-
-# Environment-specific configurations
-environment: "dev"
-
-# Metrics and metadata
+    endpoint: http://jaeger:14268/api/traces
+environment: dev
 metadata:
-  source_commit: ""
-  build_timestamp: ""
-  build_id: ""
-
+  source_commit: ''
+  build_timestamp: ''
+  build_id: ''
 annotations:
-  app.kubernetes.io/version: ""
-  build.commit-hash: ""
-  build.timestamp: ""
-  deploy.timestamp: ""
-
-# Application configuration
+  app.kubernetes.io/version: ''
+  build.commit-hash: ''
+  build.timestamp: ''
+  deploy.timestamp: ''
 app:
   config:
     spring:
       profiles:
-        active: "kubernetes"
+        active: kubernetes
     management:
       endpoints:
         web:
           exposure:
-            include: "health,info,metrics,prometheus,trace"
+            include: health,info,metrics,prometheus,trace
       metrics:
         export:
           prometheus:
@@ -157,8 +128,8 @@ app:
     otel:
       exporter:
         otlp:
-          endpoint: "http://otel-collector:4317"
+          endpoint: http://otel-collector:4317
       resource:
         attributes:
-          service.name: "sample-java-app"
-          deployment.environment: "kubernetes"
+          service.name: sample-java-app
+          deployment.environment: kubernetes
